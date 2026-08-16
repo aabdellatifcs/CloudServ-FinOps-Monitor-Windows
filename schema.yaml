@@ -1,0 +1,192 @@
+title: "CloudServ OCI FinOps Monitor"
+description: "Deploys a Windows VM in your OCI tenancy and installs the CloudServ FinOps Monitor dashboard, which tracks OCI spend and surfaces cost-saving recommendations."
+schemaVersion: 1.1.0
+version: "20230101"
+locale: "en"
+
+variableGroups:
+
+  # ---------------------------------------------------------------
+  # Injected automatically by Oracle Cloud Marketplace at deploy time.
+  # Not shown to the customer.
+  # ---------------------------------------------------------------
+  - title: "Hidden Marketplace Variables"
+    visible: false
+    variables:
+      - tenancy_ocid
+      - region
+      - mp_listing_id
+      - mp_listing_resource_id
+      - mp_listing_resource_version
+
+  - title: "General Configuration"
+    visible: true
+    variables:
+      - compartment_id
+      - instance_display_name
+
+  - title: "Network Configuration"
+    visible: true
+    variables:
+      - vcn_id
+      - subnet_id
+      - assign_public_ip
+      - allowed_cidr_block
+      - manage_security_list
+
+  - title: "Compute Configuration"
+    visible: true
+    variables:
+      - instance_shape
+      - instance_ocpus
+      - instance_memory_gb
+      - boot_volume_size_gb
+      - availability_domain_number
+
+  - title: "Application Configuration"
+    visible: true
+    variables:
+      - app_port
+
+variables:
+
+  # ---- Hidden / Marketplace-supplied ----
+  tenancy_ocid:
+    type: string
+    required: true
+    visible: false
+
+  region:
+    type: oci:identity:region:name
+    required: true
+    visible: false
+
+  mp_listing_id:
+    type: string
+    required: true
+    visible: false
+    description: "Marketplace Listing ID (injected by Marketplace)"
+
+  mp_listing_resource_id:
+    type: string
+    required: true
+    visible: false
+    description: "Marketplace Listing Resource ID (injected by Marketplace)"
+
+  mp_listing_resource_version:
+    type: string
+    required: true
+    visible: false
+    description: "Marketplace Listing package version (injected by Marketplace)"
+
+  # ---- General ----
+  compartment_id:
+    type: oci:identity:compartment:id
+    title: "Compartment"
+    description: "Compartment to deploy the FinOps Monitor VM into"
+    required: true
+
+  instance_display_name:
+    type: string
+    title: "Instance Display Name"
+    default: "cloudserv-finops-monitor"
+    required: true
+
+  # ---- Network ----
+  vcn_id:
+    type: oci:core:vcn:id
+    title: "Virtual Cloud Network"
+    required: true
+    dependsOn:
+      compartmentId: compartment_id
+
+  subnet_id:
+    type: oci:core:subnet:id
+    title: "Subnet"
+    required: true
+    dependsOn:
+      compartmentId: compartment_id
+      vcnId: vcn_id
+
+  assign_public_ip:
+    type: boolean
+    title: "Assign Public IP"
+    default: true
+    required: true
+
+  allowed_cidr_block:
+    type: string
+    title: "Allowed CIDR Block (RDP + App Port)"
+    description: "CIDR block permitted to reach RDP (3389) and the dashboard port. Restrict this to your own network before deploying."
+    default: "0.0.0.0/0"
+    required: true
+    pattern: "^([0-9]{1,3}\\.){3}[0-9]{1,3}/[0-9]{1,2}$"
+
+  manage_security_list:
+    type: boolean
+    title: "Create Security List"
+    description: "Let this stack create and manage a security list for the VM. Disable if your subnet's existing security list already permits the required traffic."
+    default: true
+    required: true
+
+  # ---- Compute ----
+  instance_shape:
+    type: oci:core:instanceshape:name
+    title: "Instance Shape"
+    default: "VM.Standard.E4.Flex"
+    required: true
+    dependsOn:
+      compartmentId: compartment_id
+
+  instance_ocpus:
+    type: integer
+    title: "OCPUs"
+    default: 2
+    minimum: 1
+    maximum: 32
+    required: true
+
+  instance_memory_gb:
+    type: integer
+    title: "Memory (GB)"
+    default: 16
+    minimum: 8
+    maximum: 512
+    required: true
+
+  boot_volume_size_gb:
+    type: integer
+    title: "Boot Volume Size (GB)"
+    default: 100
+    minimum: 50
+    maximum: 32768
+    required: true
+
+  availability_domain_number:
+    type: integer
+    title: "Availability Domain Number"
+    default: 1
+    minimum: 1
+    maximum: 3
+    required: true
+
+  # ---- Application ----
+  app_port:
+    type: integer
+    title: "Dashboard Port"
+    description: "Port the FinOps Monitor Streamlit dashboard listens on"
+    default: 8501
+    minimum: 1024
+    maximum: 65535
+    required: true
+
+outputs:
+  dashboard_url:
+    type: string
+    title: "FinOps Monitor Dashboard URL"
+  public_ip:
+    type: string
+    title: "Public IP Address"
+  instance_id:
+    type: string
+    title: "Instance OCID"
