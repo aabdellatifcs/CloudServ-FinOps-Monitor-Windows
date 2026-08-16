@@ -147,7 +147,7 @@ variable "windows_version" {
 variable "app_repo_url" {
   description = "Git URL or archive URL to pull the FinOps Monitor application code from"
   type        = string
-  default     = "https://github.com/cloudserv/oci-finops-monitor.git"
+  default     = "https://github.com/aabdellatifcs/CloudServ-FinOps-Monitor-Windows.git"
 }
 
 variable "app_port" {

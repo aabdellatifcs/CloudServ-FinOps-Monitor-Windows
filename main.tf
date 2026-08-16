@@ -65,7 +65,7 @@ resource "oci_core_instance" "finops_vm" {
   # Oracle Cloud Agent bootstrap service on first boot (equivalent of
   # cloud-init user_data on Linux images).
   metadata = {
-    user_data = base64encode(templatefile("${path.module}/scripts/bootstrap.ps1", {
+    user_data = base64encode(templatefile("${path.module}/bootstrap.ps1", {
       app_repo_url = var.app_repo_url
       app_port     = var.app_port
     }))
